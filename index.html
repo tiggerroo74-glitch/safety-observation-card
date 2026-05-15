@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luftex Safety Observation Card App V4</title>
+<style>
+  :root{
+    --blue:#0f2f57;--blue2:#1f6feb;--bg:#f4f7fb;--card:#fff;--ink:#142033;--muted:#667085;
+    --line:#d0d5dd;--green:#05603a;--red:#912018;--yellow:#93370d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink)}
+  header{background:linear-gradient(135deg,var(--blue),#071b33);color:white;padding:20px 16px;border-bottom-left-radius:22px;border-bottom-right-radius:22px}
+  header h1{margin:0;font-size:24px}
+  header p{margin:8px 0 0;color:#d7e7ff;font-size:14px}
+  main{max-width:880px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid #e4e7ec;border-radius:20px;padding:15px;margin:12px 0;box-shadow:0 8px 24px rgba(16,24,40,.06)}
+  .grid{display:grid;gap:12px}
+  @media(min-width:720px){.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1fr 1fr}}
+  label{font-weight:800;font-size:13px;margin:0 0 5px;display:block}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;background:white;color:var(--ink)}
+  textarea{min-height:82px}
+  .req:after{content:" *";color:#b42318}
+  button{width:100%;border:0;border-radius:14px;padding:14px;font-weight:900;font-size:16px;margin-top:8px}
+  .primary{background:var(--blue2);color:white}.secondary{background:#e7eef8;color:var(--blue)}.danger{background:#fee4e2;color:var(--red)}
+  .success{background:#dcfae6;color:var(--green)}.warn{background:#fef0c7;color:var(--yellow)}
+  .msg{display:none;border-radius:14px;padding:12px;margin:12px 0;font-weight:800;font-size:14px}
+  .msg.show{display:block}
+  .record{border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:white}
+  .pill{display:inline-block;border-radius:999px;background:#eef4ff;color:var(--blue);padding:5px 9px;font-size:12px;font-weight:900;margin:0 5px 6px 0}
+  .good{background:#dcfae6;color:var(--green)}.bad{background:#fee4e2;color:var(--red)}.med{background:#fef0c7;color:var(--yellow)}
+  .small{font-size:13px;color:var(--muted);line-height:1.4}
+  .row{display:grid;grid-template-columns:1fr;gap:8px}
+  @media(min-width:720px){.row{grid-template-columns:1fr 1fr 1fr}}
+  .counter{font-size:28px;font-weight:900;color:var(--blue)}
+  noscript div{background:#fee4e2;color:#912018;padding:14px;margin:14px;border-radius:14px;font-weight:800}
+</style>
+</head>
+<body>
+<noscript><div>This app needs JavaScript. If you are seeing this, open the file in Safari/Chrome instead of iPhone Files preview.</div></noscript>
+
+<header>
+  <h1>Luftex Safety Observation</h1>
+  <p>Good Catch + Good Practice — safe behavior, at-risk behavior, unsafe condition, and improvement opportunity capture.</p>
+</header>
+
+<main>
+  <div id="message" class="msg"></div>
+
+  <div class="card">
+    <p><strong>App status:</strong> <span id="status">Loading...</span></p>
+    <p class="small">If the status does not change to “Ready,” the file is being previewed instead of opened in a real browser.</p>
+  </div>
+
+  <form id="obsForm" class="card">
+    <div class="grid two">
+      <div>
+        <label class="req" for="date">Date Observed</label>
+        <input id="date" name="date" type="date" required>
+      </div>
+      <div>
+        <label for="observer">Observer</label>
+        <input id="observer" name="observer" placeholder="Name or initials">
+      </div>
+      <div>
+        <label class="req" for="area">Department / Area</label>
+        <select id="area" name="area" required>
+          <option value="">Select area</option>
+          <option>Machine Shop</option><option>Assembly</option><option>Warehouse</option><option>Paint</option>
+          <option>Office</option><option>Shipping / Receiving</option><option>Maintenance</option><option>Other</option>
+        </select>
+      </div>
+      <div>
+        <label class="req" for="type">Observation Type</label>
+        <select id="type" name="type" required>
+          <option value="">Select type</option>
+          <option>Safe Behavior / Good Practice</option>
+          <option>At-Risk Behavior</option>
+          <option>Unsafe Condition</option>
+          <option>Improvement Opportunity</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <label class="req" for="description">What did you observe?</label>
+      <textarea id="description" name="description" required placeholder="Describe what you saw. Keep it factual and brief."></textarea>
+    </div>
+
+    <div style="margin-top:12px">
+      <label for="recognition">What was done well?</label>
+      <textarea id="recognition" name="recognition" placeholder="Recognize safe choices, teamwork, communication, housekeeping, or hazard awareness."></textarea>
+    </div>
+
+    <div style="margin-top:12px">
+      <label for="risk">Risk / potential consequence</label>
+      <textarea id="risk" name="risk" placeholder="What could happen if this is not addressed? Leave brief for recognition-only observations."></textarea>
+    </div>
+
+    <div class="grid two" style="margin-top:12px">
+      <div>
+        <label class="req" for="priority">Priority</label>
+        <select id="priority" name="priority" required>
+          <option value="">Select priority</option>
+          <option>Low</option><option>Medium</option><option>High</option>
+        </select>
+      </div>
+      <div>
+        <label for="trend">Trend Category</label>
+        <select id="trend" name="trend">
+          <option value="">Select category</option>
+          <option>Housekeeping / 6S</option><option>PPE</option><option>Machine Guarding</option><option>Ergonomics</option>
+          <option>Material Handling</option><option>LOTO</option><option>Forklift / Traffic</option><option>Electrical</option>
+          <option>Tools / Equipment Condition</option><option>Chemical / Environmental</option><option>Training / Procedure</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <label for="immediateAction">Immediate action taken</label>
+      <textarea id="immediateAction" name="immediateAction" placeholder="Discussed, corrected, secured, escalated, or recognition only."></textarea>
+    </div>
+
+    <div class="grid three" style="margin-top:12px">
+      <div><label for="correctiveAction">Corrective Action Required</label><input id="correctiveAction" name="correctiveAction" placeholder="Leave blank if recognition only"></div>
+      <div><label for="owner">Owner</label><input id="owner" name="owner" placeholder="Responsible person"></div>
+      <div><label for="dueDate">Due Date</label><input id="dueDate" name="dueDate" type="date"></div>
+    </div>
+
+    <button id="saveBtn" class="primary" type="submit">SAVE OBSERVATION</button>
+    <button id="clearBtn" class="secondary" type="button">Clear Form</button>
+  </form>
+
+  <div class="card">
+    <div class="row">
+      <div><div class="small">Total Saved</div><div id="total" class="counter">0</div></div>
+      <div><div class="small">Good Practices</div><div id="good" class="counter">0</div></div>
+      <div><div class="small">Open Actions</div><div id="open" class="counter">0</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <button id="exportBtn" class="success" type="button">Export CSV</button>
+    <button id="copyBtn" class="secondary" type="button">Copy CSV Text</button>
+    <button id="backupBtn" class="secondary" type="button">Download Backup JSON</button>
+    <button id="deleteBtn" class="danger" type="button">Delete All</button>
+    <p class="small">Records are shown below immediately after saving. Export CSV before closing if opened from iPhone Files.</p>
+  </div>
+
+  <section id="records"></section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var records = [];
+  var storageWorks = false;
+  var KEY = "luftex_safety_obs_v4";
+
+  function el(id){ return document.getElementById(id); }
+
+  function today(){
+    var d = new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+
+  function showMsg(text, kind){
+    var box = el("message");
+    box.className = "msg show " + (kind || "success");
+    box.textContent = text;
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function testStorage(){
+    try {
+      localStorage.setItem("__test_luftex__", "yes");
+      localStorage.removeItem("__test_luftex__");
+      storageWorks = true;
+    } catch(e){
+      storageWorks = false;
+    }
+  }
+
+  function loadRecords(){
+    if(storageWorks){
+      try {
+        var raw = localStorage.getItem(KEY);
+        records = raw ? JSON.parse(raw) : [];
+        if(!Array.isArray(records)) records = [];
+      } catch(e){ records = []; }
+    }
+    // Hash recovery fallback. Only loads if storage has nothing.
+    if(records.length === 0 && location.hash.indexOf("#data=") === 0){
+      try{
+        records = JSON.parse(decodeURIComponent(atob(location.hash.slice(6))));
+      }catch(e){}
+    }
+  }
+
+  function persist(){
+    // Always try URL hash fallback for the most recent records. If too large, silently skip hash.
+    try {
+      var slim = records.slice(0, 20);
+      location.hash = "data=" + btoa(encodeURIComponent(JSON.stringify(slim)));
+    } catch(e){}
+
+    if(storageWorks){
+      try{
+        localStorage.setItem(KEY, JSON.stringify(records));
+        return true;
+      }catch(e){
+        storageWorks = false;
+      }
+    }
+    return false;
+  }
+
+  function val(id){ return el(id).value.trim(); }
+
+  function saveFromForm(evt){
+    if(evt) evt.preventDefault();
+
+    var record = {
+      id: "OBS-" + Date.now(),
+      date: val("date"),
+      observer: val("observer"),
+      area: val("area"),
+      type: val("type"),
+      description: val("description"),
+      recognition: val("recognition"),
+      risk: val("risk"),
+      priority: val("priority"),
+      trend: val("trend"),
+      immediateAction: val("immediateAction"),
+      correctiveAction: val("correctiveAction"),
+      owner: val("owner"),
+      dueDate: val("dueDate"),
+      status: val("correctiveAction") ? "Open" : "Closed / Recognition Only",
+      createdAt: new Date().toLocaleString()
+    };
+
+    var missing = [];
+    if(!record.date) missing.push("Date Observed");
+    if(!record.area) missing.push("Department / Area");
+    if(!record.type) missing.push("Observation Type");
+    if(!record.description) missing.push("What did you observe?");
+    if(!record.priority) missing.push("Priority");
+
+    if(missing.length){
+      showMsg("Missing required field(s): " + missing.join(", "), "danger");
+      return false;
+    }
+
+    records.unshift(record);
+    var permanent = persist();
+    render();
+    clearForm(true);
+
+    if(permanent){
+      showMsg("Saved. Observation added below and saved in this browser.", "success");
+    } else {
+      showMsg("Saved to the page. Permanent storage is blocked, so export CSV before closing.", "warn");
+    }
+    return false;
+  }
+
+  function clearForm(keepObserver){
+    var observer = val("observer");
+    el("obsForm").reset();
+    el("date").value = today();
+    if(keepObserver) el("observer").value = observer;
+  }
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c];
+    });
+  }
+
+  function pillClass(record){
+    if(record.priority === "High") return "bad";
+    if(record.priority === "Medium") return "med";
+    return "good";
+  }
+
+  function render(){
+    el("total").textContent = records.length;
+    el("good").textContent = records.filter(function(r){ return r.type.indexOf("Safe") >= 0; }).length;
+    el("open").textContent = records.filter(function(r){ return r.status === "Open"; }).length;
+
+    var html = "";
+    if(records.length === 0){
+      html = '<div class="card"><p class="small">No observations saved yet.</p></div>';
+    } else {
+      records.forEach(function(r, i){
+        html += '<div class="record">';
+        html += '<span class="pill">' + esc(r.type) + '</span>';
+        html += '<span class="pill ' + pillClass(r) + '">' + esc(r.priority) + '</span>';
+        html += '<span class="pill">' + esc(r.area) + '</span>';
+        html += '<span class="pill">' + esc(r.status) + '</span>';
+        html += '<p><strong>' + esc(r.description) + '</strong></p>';
+        if(r.recognition) html += '<p class="small"><strong>Good Practice / Recognition:</strong> ' + esc(r.recognition) + '</p>';
+        if(r.risk) html += '<p class="small"><strong>Risk:</strong> ' + esc(r.risk) + '</p>';
+        if(r.immediateAction) html += '<p class="small"><strong>Immediate Action:</strong> ' + esc(r.immediateAction) + '</p>';
+        if(r.correctiveAction) html += '<p class="small"><strong>Corrective Action:</strong> ' + esc(r.correctiveAction) + '</p>';
+        html += '<p class="small"><strong>Owner:</strong> ' + esc(r.owner || "N/A") + ' | <strong>Due:</strong> ' + esc(r.dueDate || "N/A") + ' | <strong>Date:</strong> ' + esc(r.date) + '</p>';
+        html += '<button class="danger delete-one" type="button" data-index="' + i + '">Delete This Record</button>';
+        html += '</div>';
+      });
+    }
+    el("records").innerHTML = html;
+
+    Array.prototype.forEach.call(document.querySelectorAll(".delete-one"), function(btn){
+      btn.addEventListener("click", function(){
+        var index = parseInt(btn.getAttribute("data-index"), 10);
+        records.splice(index, 1);
+        persist();
+        render();
+        showMsg("Record deleted.", "success");
+      });
+    });
+  }
+
+  function csvEscape(v){
+    var s = String(v == null ? "" : v);
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function csv(){
+    var headers = ["Observation ID","Date Observed","Department / Area","Observer","Observation Type","Description of Observation","Good Practice / Recognition","Risk / Potential Consequence","Priority","Immediate Action Taken","Corrective Action Required","Owner","Due Date","Status","Trend Category","Created At"];
+    var rows = records.map(function(r){
+      return [r.id,r.date,r.area,r.observer,r.type,r.description,r.recognition,r.risk,r.priority,r.immediateAction,r.correctiveAction,r.owner,r.dueDate,r.status,r.trend,r.createdAt];
+    });
+    return [headers].concat(rows).map(function(row){ return row.map(csvEscape).join(","); }).join("\n");
+  }
+
+  function download(name, text, type){
+    var blob = new Blob([text], {type:type + ";charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function exportCSV(){
+    if(records.length === 0){ showMsg("No records to export yet.", "danger"); return; }
+    download("Luftex_Safety_Observations.csv", csv(), "text/csv");
+    showMsg("CSV export created.", "success");
+  }
+
+  function copyCSV(){
+    if(records.length === 0){ showMsg("No records to copy yet.", "danger"); return; }
+    var text = csv();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ showMsg("CSV copied. Paste into Excel.", "success"); })
+      .catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+    function fallbackCopy(){
+      var t = document.createElement("textarea");
+      t.value = text; document.body.appendChild(t); t.select();
+      try{ document.execCommand("copy"); showMsg("CSV copied. Paste into Excel.", "success"); }
+      catch(e){ showMsg("Copy blocked. Use Export CSV instead.", "danger"); }
+      document.body.removeChild(t);
+    }
+  }
+
+  function backup(){
+    if(records.length === 0){ showMsg("No records to back up yet.", "danger"); return; }
+    download("Luftex_Safety_Observations_Backup.json", JSON.stringify(records, null, 2), "application/json");
+    showMsg("Backup downloaded.", "success");
+  }
+
+  function deleteAll(){
+    if(records.length === 0){ showMsg("No records to delete.", "danger"); return; }
+    if(!confirm("Delete all observations on this device/page?")) return;
+    records = [];
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    render();
+    showMsg("All records deleted.", "success");
+  }
+
+  function wire(){
+    el("date").value = today();
+    testStorage();
+    loadRecords();
+    el("status").textContent = storageWorks ? "Ready — permanent browser storage available." : "Ready — session mode only. Export CSV before closing.";
+    el("status").style.fontWeight = "900";
+    el("status").style.color = storageWorks ? "#05603a" : "#93370d";
+
+    el("obsForm").addEventListener("submit", saveFromForm);
+    el("saveBtn").addEventListener("click", function(e){ /* submit event handles save */ });
+    el("clearBtn").addEventListener("click", function(){ clearForm(false); showMsg("Form cleared.", "success"); });
+    el("exportBtn").addEventListener("click", exportCSV);
+    el("copyBtn").addEventListener("click", copyCSV);
+    el("backupBtn").addEventListener("click", backup);
+    el("deleteBtn").addEventListener("click", deleteAll);
+
+    render();
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", wire);
+  } else {
+    wire();
+  }
+})();
+</script>
+</body>
+</html>
